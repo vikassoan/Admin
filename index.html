@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agritech Admin Panel</title>
+    <style>
+        /* General Styles */
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* --- Authentication Pages --- */
+        .auth-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-icon {
+            background-color: #e9ecef;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: #495057;
+        }
+
+        .auth-container h2 {
+            margin-bottom: 25px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #212529;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #343a40;
+        }
+
+        .auth-link {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #495057;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Dashboard --- */
+        #dashboard-page {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            max-width: 100%;
+            background-color: #f8f9fa;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #212529;
+            color: #fff;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        
+        .sidebar h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* STYLING FIX: Changed '.sidebar-nav a' to '.sidebar .nav-link' to target ALL links */
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 10px;
+            color: #adb5bd;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: #343a40;
+            color: #ffffff;
+        }
+
+        .sidebar .nav-link svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            fill: currentColor;
+        }
+        
+        .sidebar-footer {
+            margin-top: auto;
+        }
+
+
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        
+        .main-content h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        /* Dashboard Cards */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .card {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        
+        .card-icon.users { background-color: #e7f5ff; }
+        .card-icon.predictions { background-color: #e6fcf5; }
+        .card-icon.feedback { background-color: #fff4e6; }
+        
+        .card-icon svg { width: 24px; height: 24px; }
+        .card-icon.users svg { fill: #1c7ed6; }
+        .card-icon.predictions svg { fill: #0ca678; }
+        .card-icon.feedback svg { fill: #f76707; }
+
+        .card-info h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .card-info p {
+            margin: 5px 0 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        /* Table Styles */
+        .content-section {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar {
+            position: relative;
+        }
+        
+        .search-bar input {
+            padding: 10px 10px 10px 40px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            width: 250px;
+        }
+        
+        .search-bar svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            fill: #adb5bd;
+        }
+        
+        .table-container {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-container th, .table-container td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table-container th {
+            font-weight: 600;
+            font-size: 12px;
+            color: #495057;
+            text-transform: uppercase;
+        }
+
+        .table-container td {
+            font-size: 14px;
+        }
+        
+        .action-buttons a {
+            color: #495057;
+            text-decoration: none;
+            margin-right: 15px;
+            font-weight: 500;
+        }
+        .action-buttons a:hover {
+            color: #1c7ed6;
+        }
+        .action-buttons a:last-child {
+            color: #fa5252;
+        }
+        .action-buttons a:last-child:hover {
+            color: #c92a2a;
+        }
+        
+        /* Analytics Chart Placeholders */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .chart-placeholder {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-placeholder h3 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+        
+        .chart-area {
+            height: 300px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+            font-size: 16px;
+        }
+        
+        /* --- Helper Classes --- */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-page" class="auth-container">
+        <div class="auth-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </div>
+        <h2>Admin Login</h2>
+        <form onsubmit="event.preventDefault(); showPage('dashboard');">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" class="form-control" value="admin@agritech.com" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" class="form-control" value="********" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+        <p class="auth-link" onclick="showPage('register')">Create New Account</p>
+    </div>
+
+    <div id="register-page" class="auth-container hidden">
+        <div class="auth-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </div>
+        <h2>Create Admin Account</h2>
+        <form onsubmit="event.preventDefault(); showPage('dashboard');">
+            <div class="form-group">
+                <label for="reg-name">Full Name</label>
+                <input type="text" id="reg-name" class="form-control" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Email</label>
+                <input type="email" id="reg-email" class="form-control" placeholder="john@agritech.com" required>
+            </div>
+            <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" class="form-control" placeholder="********" required>
+            </div>
+            <button type="submit" class="btn">Create Account</button>
+        </form>
+         <p class="auth-link" onclick="showPage('login')">Already have an account? Login</p>
+    </div>
+
+    <div id="dashboard-page" class="hidden">
+        <div class="sidebar">
+            <h1>AGRITECH</h1>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" onclick="showDashboardContent('dashboard-overview', this)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link" onclick="showDashboardContent('manage-users', this)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    Manage Users
+                </a>
+                <a href="#" class="nav-link" onclick="showDashboardContent('analytics', this)">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                    Analytics
+                </a>
+                <a href="#" class="nav-link" onclick="showDashboardContent('data-management', this)">
+                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    Data Management
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                 <a href="#" class="nav-link" onclick="showPage('login')">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="dashboard-overview" class="dashboard-content">
+                <h2>Dashboard Overview</h2>
+                <div class="cards-container">
+                    <div class="card">
+                        <div class="card-icon users">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Users</h3>
+                            <p>1,247</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                         <div class="card-icon predictions">
+                           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Predictions</h3>
+                            <p>5,832</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                         <div class="card-icon feedback">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+                        </div>
+                        <div class="card-info">
+                            <h3>Total Feedback</h3>
+                            <p>892</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="manage-users" class="dashboard-content hidden">
+                <h2>Manage Users</h2>
+                <div class="content-section">
+                    <div class="table-header">
+                        <div class="search-bar">
+                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            <input type="text" placeholder="Search users...">
+                        </div>
+                    </div>
+                    <table class="table-container">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Rajesh Kumar</td>
+                                <td>rajesh@farmer.com</td>
+                                <td>+91 9876543210</td>
+                                <td>Jan 15, 2025</td>
+                                <td class="action-buttons">
+                                    <a href="#">Edit</a>
+                                    <a href="#">Delete</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Priya Singh</td>
+                                <td>priya@farmer.com</td>
+                                <td>+91 8765432109</td>
+                                <td>Jan 20, 2025</td>
+                                <td class="action-buttons">
+                                    <a href="#">Edit</a>
+                                    <a href="#">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="analytics" class="dashboard-content hidden">
+                <h2>Analytics</h2>
+                <div class="chart-grid">
+                    <div class="chart-placeholder">
+                        <h3>User Growth</h3>
+                        <div class="chart-area">Chart: User Registration</div>
+                    </div>
+                     <div class="chart-placeholder">
+                        <h3>Prediction Trends</h3>
+                        <div class="chart-area">Chart: Monthly Predictions</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="data-management" class="dashboard-content hidden">
+                <h2>Data Management</h2>
+                <div class="content-section">
+                    <div class="table-header">
+                        <h3>All Datasets</h3>
+                        <button class="btn" style="width: auto; padding: 10px 20px;">Upload Dataset</button>
+                    </div>
+                    <table class="table-container">
+                        <thead>
+                            <tr>
+                                <th>Dataset Name</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Crop Yield Data 2025</td>
+                                <td>CSV</td>
+                                <td>2.4 MB</td>
+                                <td>2 hours ago</td>
+                                <td class="action-buttons">
+                                    <a href="#">View</a>
+                                    <a href="#">Edit</a>
+                                    <a href="#">Delete</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Weather Patterns</td>
+                                <td>JSON</td>
+                                <td>1.8 MB</td>
+                                <td>1 day ago</td>
+                                <td class="action-buttons">
+                                    <a href="#">View</a>
+                                    <a href="#">Edit</a>
+                                    <a href="#">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Store all page containers
+            const pages = {
+                login: document.getElementById('login-page'),
+                register: document.getElementById('register-page'),
+                dashboard: document.getElementById('dashboard-page')
+            };
+            
+            // Store all dashboard content sections
+            const dashboardContents = Array.from(document.querySelectorAll('.dashboard-content'));
+            
+            // Store all navigation links
+            const navLinks = document.querySelectorAll('.sidebar .nav-link');
+
+            // Function to switch between main pages (Login, Register, Dashboard)
+            window.showPage = function(pageKey) {
+                // Hide all main page containers
+                Object.values(pages).forEach(page => page.classList.add('hidden'));
+                
+                // Show the requested page
+                if (pages[pageKey]) {
+                    pages[pageKey].classList.remove('hidden');
+                }
+                
+                // Reset dashboard to its initial state when showing it
+                if (pageKey === 'dashboard') {
+                    // Find the main dashboard link to set it as active
+                    const dashboardLink = document.querySelector('.sidebar-nav .nav-link');
+                    showDashboardContent('dashboard-overview', dashboardLink);
+                }
+            }
+            
+            // Function to switch content within the dashboard
+            window.showDashboardContent = function(contentId, clickedLink) {
+                // Hide all dashboard content sections
+                dashboardContents.forEach(content => content.classList.add('hidden'));
+                
+                // Show the requested content section
+                const contentToShow = document.getElementById(contentId);
+                if (contentToShow) {
+                    contentToShow.classList.remove('hidden');
+                }
+                
+                // Update active state for nav links
+                navLinks.forEach(link => link.classList.remove('active'));
+                if (clickedLink) {
+                    clickedLink.classList.add('active');
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
